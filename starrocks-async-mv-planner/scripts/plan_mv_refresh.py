@@ -26,11 +26,12 @@ def main() -> None:
     args = parser.parse_args()
 
     fqn = f"`{args.db}`.`{args.mv}`"
-    print("-- 1. Inspect MV status and DDL")
+    print("-- 1. Inspect MV status, DDL, and active queries")
     print(f"SHOW MATERIALIZED VIEWS FROM `{args.db}` WHERE NAME = '{args.mv}';")
     print(f"SHOW CREATE MATERIALIZED VIEW {fqn};")
+    print("SHOW PROC '/current_queries';")
     print()
-    print("-- 2. Inspect recent task runs and errors")
+    print("-- 2. Inspect recent task runs, timeouts, and errors")
     print(
         "SELECT * FROM information_schema.task_runs "
         f"WHERE `definition` LIKE '%{args.mv}%' ORDER BY `create_time` DESC LIMIT 20;"

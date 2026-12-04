@@ -12,6 +12,10 @@ WITH (
 );
 ```
 
+## Compaction, Version & Cascade Guardrails
+- Avoid high-concurrency micro-batch writes that create excessive rowsets/versions (`-235` / high compaction score).
+- Monitor `SHOW BACKENDS;`, `SHOW FRONTENDS;`, and `SHOW PROC '/current_queries';` during pilot batches to catch CPU saturation, memory pressure, or compaction backlog early.
+
 ## Async Materialized View Controls to Inspect
 - `SHOW MATERIALIZED VIEWS;` — list async MVs and refresh status.
 - `partition_refresh_number` — caps partitions refreshed per single MV refresh task.

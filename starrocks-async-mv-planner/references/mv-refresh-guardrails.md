@@ -1,9 +1,9 @@
 # StarRocks Async Materialized View Refresh Guardrails
 
-## Common Causes of Unexpected Full Refresh or Refresh Failure
+## Common Causes of Unexpected Full Refresh, Timeout, or Refresh Failure
 1. **Partition Misalignment**: Base table partition column/granularity does not align cleanly with MV partition expression (for example, base table partitioned by `dt` with incompatible type/expression or unpartitioned base table).
-2. **Non-Partition-Aligned Joins / Window / Volatile Functions**: Complex query patterns or volatile expressions (`rand()`, `uuid()`, `now()`) can limit incremental partition pruning or produce non-deterministic results.
-3. **Unbounded Backfill Cascade**: When a base table is backfilled across many partitions while async refresh is auto-triggered without caps, refresh tasks can queue or consume excessive compute/memory.
+2. **Non-Partition-Aligned Joins / Window / Volatile Functions**: Complex query patterns or volatile expressions (`rand()`, `uuid()`, `now()`) can limit incremental partition pruning, affect transparent query rewrite, or produce non-deterministic results.
+3. **Unbounded Backfill Cascade & Timeouts**: When a base table is backfilled across many partitions while async refresh is auto-triggered without caps, refresh tasks can queue, time out, or consume excessive compute/memory.
 
 ## Key MV Properties (`ALTER MATERIALIZED VIEW`)
 ```sql

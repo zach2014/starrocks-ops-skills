@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate date/partition batches for StarRocks backfills with bounded concurrency."""
+"""Generate date/partition batches and health check SQL for StarRocks backfills."""
 import argparse
 from datetime import date, timedelta
 
@@ -29,7 +29,13 @@ def main() -> None:
     if args.batch_days < 1 or args.concurrency < 1:
         raise SystemExit("--batch-days and --concurrency must be >= 1")
 
-    print(f"Recommended max concurrent write jobs per table: {args.concurrency}")
+    print("-- Pre-flight cluster & query health checks")
+    print("SHOW BACKENDS;")
+    print("SHOW FRONTENDS;")
+    print("SHOW PROC '/current_queries';")
+    print("SHOW MATERIALIZED VIEWS;")
+    print()
+    print(f"-- Recommended max concurrent write jobs per table: {args.concurrency}")
     for idx, b_start, b_end in iter_batches(start, end, args.batch_days):
         print(f"Batch {idx:02d}: {b_start.isoformat()} .. {b_end.isoformat()}")
 

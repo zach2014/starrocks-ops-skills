@@ -13,7 +13,12 @@ def build_temp_partition_sql(
     select_sql: str,
 ) -> str:
     fqn = f"`{db}`.`{table}`"
-    return f"""-- 1. Clean up any stale temporary partition from a prior failed run
+    return f"""-- Pre-check: inspect table DDL, partitions, and active/recent loads
+SHOW CREATE TABLE {fqn};
+SHOW PARTITIONS FROM {fqn};
+SHOW LOAD FROM `{db}` LIMIT 20;
+
+-- 1. Clean up any stale temporary partition from a prior failed run
 ALTER TABLE {fqn} DROP TEMPORARY PARTITION IF EXISTS `{temp_part_name}`;
 
 -- 2. Create isolated temporary partition
@@ -23,8 +28,9 @@ ALTER TABLE {fqn} ADD TEMPORARY PARTITION `{temp_part_name}` VALUES [({lower_bou
 INSERT INTO {fqn} TEMPORARY PARTITION (`{temp_part_name}`)
 {select_sql.strip()};
 
--- 4. Quality gate: inspect loaded row count before atomic swap
+-- 4. Quality gate: inspect loaded row count and partition state before atomic swap
 SELECT COUNT(*) AS loaded_rows FROM {fqn} TEMPORARY PARTITION (`{temp_part_name}`);
+SHOW TEMPORARY PARTITIONS FROM {fqn};
 
 -- 5. Atomic partition replacement (swap only when quality gate passes)
 ALTER TABLE {fqn} REPLACE PARTITION (`{part_name}`) WITH TEMPORARY PARTITION (`{temp_part_name}`);
